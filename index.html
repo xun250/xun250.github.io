@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="FX初心者のための、チャートの学び場。相場で迷わないために、まず現在地を知る。XUN。">
+<link rel="icon" href="data:,">
+<title>XUN — FX初心者のための、チャートの学び場</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Noto+Sans+JP:wght@300;400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#030303;--panel:#0a0a08;--gold:#c9a45c;--gold-bright:#ecd29a;--gold-dim:#8a723f;
+  --ink:#f5f0e4;--sub:#c9c0aa;--faint:#9a917c;--line:rgba(201,164,92,.32);--line-soft:rgba(201,164,92,.16);
+  --line-green:#06c755;--serif:"Shippori Mincho","Hiragino Mincho ProN",serif;
+  --sans:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;--latin:"Cinzel","Shippori Mincho",serif;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:400;font-size:16px;line-height:2;-webkit-font-smoothing:antialiased;overflow-x:hidden;padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+a{color:inherit;-webkit-tap-highlight-color:transparent}a:visited{color:inherit}
+body{-webkit-tap-highlight-color:transparent}
+.hero h1,.hero p{border:0;outline:none;text-decoration:none}
+:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
+h1,h2,h3,p{margin:0}img{max-width:100%}
+.wrap{max-width:920px;margin:0 auto;padding:0 28px}.narrow{max-width:720px}
+.reveal{opacity:0;transform:translateY(36px) scale(.988);filter:blur(10px);transition:opacity 1.05s cubic-bezier(.22,.61,.21,1) var(--d,0s),transform 1.05s cubic-bezier(.22,.61,.21,1) var(--d,0s),filter 1.05s ease var(--d,0s);will-change:opacity,transform,filter}
+.reveal.in{opacity:1;transform:none;filter:blur(0)}
+.reveal-line{display:block;opacity:0;transform:translateY(42px);filter:blur(8px);transition:opacity 1.1s cubic-bezier(.22,.61,.21,1) var(--d,0s),transform 1.1s cubic-bezier(.22,.61,.21,1) var(--d,0s),filter 1.1s ease var(--d,0s)}
+.in .reveal-line,.reveal-line.in{opacity:1;transform:none;filter:blur(0)}
+.wave-divider.reveal{transform:scaleX(.55);filter:none;transform-origin:center}
+.wave-divider.reveal.in{transform:none}
+.scroll-progress{position:fixed;top:0;left:0;height:2px;width:100%;z-index:60;transform-origin:left;transform:scaleX(0);background:linear-gradient(to right,var(--gold-dim),var(--gold-bright));pointer-events:none}
+.hero{position:relative;min-height:100svh;overflow:hidden;background:#000;display:flex;flex-direction:column;justify-content:flex-end}
+/* ぼかしの境目がXUNの右隣を通らないよう、楕円を画面の外まで広げる。
+   境目が文字の横にあると、端末によっては細い線に見えるため */
+.hero .hero-anim{position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;background:#000;-webkit-mask-image:radial-gradient(ellipse 140% 120% at 50% 36%,#000 58%,transparent 98%);mask-image:radial-gradient(ellipse 140% 120% at 50% 36%,#000 58%,transparent 98%)}
+/* 案内鳥シャイニー：小さく薄く速く、一度だけ横切る。「え？いた？」くらいの存在感 */
+.shiny-guide{position:fixed;left:0;bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:clamp(96px,30vw,148px);z-index:40;pointer-events:none;opacity:0;transform:translate3d(calc(-100% - 32px),0,0);will-change:transform,opacity}
+.shiny-sprite{width:100%;aspect-ratio:740/900;background-image:url(assets/shiny.webp);background-repeat:no-repeat;background-size:400% 100%;background-position:0 0;filter:blur(.6px) brightness(1.03) drop-shadow(0 6px 14px rgba(0,0,0,.5));will-change:background-position,transform}
+.shiny-guide.flying .shiny-sprite{animation:shinyFlap .42s linear infinite,shinyBob .42s ease-in-out infinite}
+@keyframes shinyFlap{0%,24.99%{background-position:0% 0}25%,49.99%{background-position:33.333% 0}50%,74.99%{background-position:66.666% 0}75%,100%{background-position:100% 0}}
+@keyframes shinyBob{0%,100%{transform:translateY(7px) rotate(-1.6deg)}25%{transform:translateY(-1px) rotate(.4deg)}50%{transform:translateY(-10px) rotate(1.4deg)}75%{transform:translateY(-2px) rotate(-.4deg)}}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,transparent 58%,rgba(3,3,3,.38) 84%,rgba(3,3,3,.9) 97%,var(--bg))}
+.hero-in{position:relative;z-index:1;text-align:center;padding:0 20px 62px;pointer-events:none;will-change:transform,opacity;user-select:none;-webkit-user-select:none;caret-color:transparent}
+/* XUNの文字：グラデーションを文字で切り抜く描き方は、iPhoneで
+   Nの右隣に紫の縦線が出たため使わない。金色の単色＋影の光で出す。
+   文字選択のカーソルも出ないようにしておく */
+.hero .xun{display:flex;justify-content:center;gap:.3em;font-family:var(--latin);font-weight:500;font-size:clamp(52px,9vw,96px);line-height:1;user-select:none;-webkit-user-select:none;caret-color:transparent}
+.hero .xun span{display:inline-block;color:var(--gold-bright);text-shadow:0 0 26px rgba(201,164,92,.45),0 2px 30px rgba(0,0,0,.85);animation:xunRise 1.3s cubic-bezier(.22,.61,.21,1) .55s both,xunGlow 6.5s ease-in-out 2s infinite}
+.hero .xun span:nth-child(2){animation-delay:.7s,2.4s}
+.hero .xun span:nth-child(3){animation-delay:.85s,2.8s}
+@keyframes xunRise{from{opacity:0;transform:translateY(46px);filter:blur(12px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes xunGlow{0%,18%,100%{color:#d9b978}42%,58%{color:#f6e3b4}}
+.hero .rule{width:84px;height:1px;margin:16px auto 0;position:relative;background:linear-gradient(to right,transparent,var(--gold),transparent);animation:ruleGrow 1.2s cubic-bezier(.22,.61,.21,1) 1.25s both}
+@keyframes ruleGrow{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
+.hero .rule::after{content:"";position:absolute;left:50%;top:-2.5px;width:6px;height:6px;transform:translateX(-50%) rotate(45deg);background:var(--gold-bright)}
+/* 写真の上の文字は、暗い面を敷いて大きく太く。最初の一文を確実に読めるように */
+.hero-copy{position:relative;display:inline-block;margin-top:4px;padding:10px 18px 0}
+.hero-copy::before{content:"";position:absolute;inset:-6px -20px;pointer-events:none;background:radial-gradient(ellipse 74% 102% at 50% 50%,rgba(0,0,0,.44),rgba(0,0,0,.22) 56%,transparent 80%)}
+.hero .lead{position:relative;font-family:var(--serif);font-weight:700;font-size:clamp(18px,2.8vw,24px);line-height:1.7;letter-spacing:.1em;color:#fff;max-width:none;margin:0 auto;text-shadow:0 2px 26px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.9);animation:heroFade 1.1s cubic-bezier(.22,.61,.21,1) 1.35s both}
+.hero .lead span{display:inline-block;white-space:nowrap}
+.hero .lead .g{color:var(--gold-bright)}
+.hero .sub{position:relative;font-size:12.5px;font-weight:500;letter-spacing:.14em;color:#e9e1cd;margin-top:8px;text-shadow:0 1px 18px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.9);animation:heroFade 1.1s cubic-bezier(.22,.61,.21,1) 1.55s both}
+/* 芯の二文：最初に置く。一文目が入口、二文目が理由 */
+.hero-core{position:relative;display:inline-block;margin-bottom:18px;padding:12px 28px 10px;max-width:min(680px,calc(100vw - 32px));text-align:center}
+/* テロップの後ろ：直線の帯は作らず、文字の周りだけを楕円に暗くして背景へ溶かす */
+.hero-core::before{content:"";position:absolute;inset:-6px -28px;pointer-events:none;background:radial-gradient(ellipse 72% 104% at 50% 50%,rgba(0,0,0,.42),rgba(0,0,0,.2) 56%,transparent 80%)}
+.hero .core{position:relative;font-family:var(--serif);font-weight:700;font-size:clamp(19px,2.7vw,27px);line-height:1.7;letter-spacing:.12em;color:#fff;text-shadow:0 2px 26px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.9)}
+.hero .core .phrase{display:inline-block;white-space:nowrap}
+.hero .core .g{color:var(--gold-bright)}
+.hero .core-sub{position:relative;font-size:13px;font-weight:500;letter-spacing:.14em;color:#e9e1cd;margin-top:6px;text-shadow:0 1px 18px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.9)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* テロップ：帯の上を、文字が左から右へ拭うように現れる。
+   一文目が流れ終わってから、二文目が同じ流れで続く。
+   画面に戻ってきた時にもう一度流れる（JSが .play を付け直す） */
+.hero-core .core{--telop-start:1.6s;--telop-step:.22s}
+.hero-core .core-sub{--telop-start:5.3s;--telop-step:.18s}
+.hero-core.play .ch{display:inline-block;animation:telopChar .65s ease both;animation-delay:calc(var(--telop-start) + var(--i,0)*var(--telop-step))}
+@keyframes telopChar{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:blur(0)}}
+@keyframes heroFade{from{opacity:0;transform:translateY(24px);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+.scroll-cue{position:absolute;z-index:1;left:50%;bottom:14px;transform:translateX(-50%);width:1px;height:34px;overflow:hidden;background:rgba(201,164,92,.22);pointer-events:none}
+/* 夜明けの波と船：惑星の宇宙から航海へ */
+.dawn{position:relative;min-height:96svh;padding:0;overflow:hidden;background:#000;display:flex;align-items:flex-start}
+.dawn-media{position:absolute;inset:0;overflow:hidden}
+.dawn-media img,.dawn-media video{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:62% 50%;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;background:#000}
+.dawn-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 34% 26% at 62% 67%,rgba(255,176,66,.34),rgba(255,140,40,.12) 46%,transparent 72%);mix-blend-mode:screen;animation:dawnGlow 9s ease-in-out infinite alternate}
+@keyframes dawnGlow{from{opacity:.45}to{opacity:.9}}
+/* 上端は黒から溶かして始める。紫の空が直線の境目で急に始まらないように */
+.dawn::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,var(--bg),rgba(3,3,3,.78) 12%,rgba(3,3,3,.42) 24%,rgba(3,3,3,.12) 34%,transparent 44%,transparent 72%,rgba(3,3,3,.9) 94%,var(--bg)),linear-gradient(to right,rgba(0,0,0,.34),transparent 52%)}
+/* 海の波：動画の波に重ねて、金の波線が左右に流れる。動画が止まる端末でも波は動く */
+.dawn-waves{position:absolute;left:0;right:0;bottom:14px;height:52px;z-index:1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(to right,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(to right,transparent,#000 12%,#000 88%,transparent)}
+.dawn-waves::before,.dawn-waves::after{content:"";position:absolute;left:0;width:200%;height:100%;background-repeat:repeat-x;background-position:0 center;background-size:220px 52px}
+.dawn-waves::before{opacity:.6;animation:dawnWaveFlow 6s linear infinite;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='52' viewBox='0 0 220 52'%3E%3Cpath d='M0 22 Q 27.5 6, 55 22 T 110 22 T 165 22 T 220 22' fill='none' stroke='%23ecd29a' stroke-opacity='.85' stroke-width='1.8'/%3E%3C/svg%3E")}
+.dawn-waves::after{opacity:.35;animation:dawnWaveFlowRev 9.5s linear infinite;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='52' viewBox='0 0 220 52'%3E%3Cpath d='M0 38 Q 27.5 24, 55 38 T 110 38 T 165 38 T 220 38' fill='none' stroke='%23c9a45c' stroke-opacity='.8' stroke-width='1.5'/%3E%3C/svg%3E")}
+@keyframes dawnWaveFlow{from{transform:translateX(0)}to{transform:translateX(-220px)}}
+@keyframes dawnWaveFlowRev{from{transform:translateX(-220px)}to{transform:translateX(0)}}
+.dawn-in{position:relative;z-index:1;margin:17svh 28px 0 max(28px,8vw);max-width:560px}
+.dawn-in h2{font-size:clamp(30px,4.4vw,44px);letter-spacing:.12em;color:var(--gold-bright);text-shadow:0 2px 26px rgba(0,0,0,.85)}
+.dawn-in p{font-family:var(--serif);font-weight:600;font-size:clamp(15px,2.2vw,18px);letter-spacing:.14em;color:#fff;margin-top:22px;text-shadow:0 2px 22px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.85)}
+.intro-line{font-family:var(--serif);font-size:clamp(22px,4.6vw,32px);line-height:1.85;letter-spacing:.08em;margin-bottom:64px}
+.intro-line span{display:inline-block;white-space:nowrap}
+.intro-line .g{color:var(--gold-bright)}
+.scroll-cue::after{content:"";position:absolute;left:0;top:-40%;width:100%;height:40%;background:var(--gold-bright);animation:cue 2.6s ease-in-out infinite}
+@keyframes cue{0%{top:-40%}60%,100%{top:110%}}
+.btn-line,.btn-gold,.btn-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:14px 36px;border-radius:999px;text-decoration:none;font-size:15.5px;font-weight:500;letter-spacing:.05em;transition:transform .35s cubic-bezier(.22,.61,.21,1),box-shadow .35s ease,filter .35s ease}
+.btn-line:hover,.btn-gold:hover,.btn-ghost:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.btn-line:active,.btn-gold:active,.btn-ghost:active{transform:scale(.98)}
+.btn-line{background:var(--line-green);color:#fff;box-shadow:0 10px 36px rgba(6,199,85,.26)}
+.btn-gold{background:linear-gradient(160deg,var(--gold-bright),var(--gold));color:#1a1204;font-weight:700;font-size:16.5px;min-height:60px;padding:16px 42px}
+.btn-ghost{border:1px solid var(--line);color:var(--gold-bright);background:rgba(201,164,92,.04)}
+.cta-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:40px}.cta-row.center{justify-content:center}
+.note{color:var(--faint);font-size:13px;margin-top:18px;line-height:1.95}
+section{padding:150px 0}
+.label{font-size:13px;letter-spacing:.34em;color:var(--gold);margin-bottom:28px}
+.label::after{content:"";display:block;width:56px;height:1px;margin-top:22px;background:linear-gradient(to right,var(--gold),transparent)}
+.center{text-align:center}.center .label::after{margin-left:auto;margin-right:auto;background:linear-gradient(to right,transparent,var(--gold),transparent)}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(30px,6vw,52px);line-height:1.55;letter-spacing:.04em;text-wrap:balance}
+h2 .g{color:var(--gold-bright)}
+.lead{color:var(--sub);margin-top:30px;max-width:600px}.center .lead{margin-left:auto;margin-right:auto}
+.lead strong{color:var(--ink);font-weight:500}
+.wave-divider{height:38px;max-width:920px;margin:0 auto;background-repeat:repeat-x;background-position:0 center;background-size:160px 38px;animation:waveFlow 3.4s linear infinite;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='38' viewBox='0 0 160 38'%3E%3Cpath d='M0 15 Q 20 2, 40 15 T 80 15 T 120 15 T 160 15' fill='none' stroke='%23ecd29a' stroke-opacity='.9' stroke-width='1.8'/%3E%3Cpath d='M0 25 Q 20 14, 40 25 T 80 25 T 120 25 T 160 25' fill='none' stroke='%23c9a45c' stroke-opacity='.5' stroke-width='1.4'/%3E%3Cpath d='M0 33 Q 20 25, 40 33 T 80 33 T 120 33 T 160 33' fill='none' stroke='%23c9a45c' stroke-opacity='.28' stroke-width='1.2'/%3E%3C/svg%3E")}
+@keyframes waveFlow{from{background-position:0 center}to{background-position:160px center}}
+.voyage{margin-top:64px;border:1px solid var(--line-soft);border-radius:24px;padding:40px 34px 34px;background:var(--panel);text-align:center}
+.voyage .v-label{font-family:var(--latin);font-size:11px;letter-spacing:.4em;color:var(--gold);margin-bottom:30px}
+.voyage-track{display:flex;align-items:flex-start;justify-content:center;flex-wrap:wrap;position:relative}
+.voyage-track::before{content:"";position:absolute;left:6%;right:6%;top:7px;height:1px;background:repeating-linear-gradient(to right,var(--gold-dim) 0 6px,transparent 6px 13px);opacity:.65}
+.v-stop{flex:1 1 0;min-width:104px;position:relative;padding:0 6px}
+.v-stop::before{content:"";display:block;width:13px;height:13px;margin:0 auto 16px;transform:rotate(45deg);background:var(--bg);border:1px solid var(--gold);position:relative;z-index:1}
+.v-stop .v-name{font-family:var(--latin);font-size:16px;letter-spacing:.18em;line-height:1.5}
+.v-stop .v-jp{color:var(--sub);font-size:12.5px;letter-spacing:.1em;margin-top:6px;line-height:1.7}
+.v-stop .v-desc{color:var(--faint);font-size:12px;line-height:1.8;margin-top:8px}
+.v-arrow{flex:0 0 auto;color:var(--gold);font-size:17px;padding-top:34px}
+.flow-head{font-family:var(--serif);font-size:24px;font-weight:600;letter-spacing:.06em;margin-top:72px}
+.flow-head .g{color:var(--gold-bright)}
+.flow{margin-top:36px;text-align:left;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.flow-step{border:1px solid var(--line-soft);border-radius:20px;padding:32px 26px;background:var(--panel)}
+.flow-step .no{font-family:var(--latin);color:var(--gold-dim);font-size:14px;letter-spacing:.2em}
+.flow-step h3{font-family:var(--serif);font-size:19px;margin:16px 0 8px;line-height:1.55}
+.flow-step p{color:var(--sub);font-size:14px;line-height:1.9}
+.small-links{text-align:center;color:var(--sub);font-size:14.5px;line-height:2.4}
+.small-links a{color:var(--gold-bright);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px}
+.xm-how-link{display:inline-flex;align-items:center;gap:10px;margin-top:26px;padding:13px 30px;border:1px solid var(--line);border-radius:999px;color:var(--gold-bright);text-decoration:none;font-size:14.5px;letter-spacing:.06em;background:rgba(201,164,92,.04);transition:transform .35s cubic-bezier(.22,.61,.21,1),background .35s ease}
+.xm-how-link:hover{transform:translateY(-2px);background:rgba(201,164,92,.1)}
+.xm-how-link .arr{color:var(--gold);font-size:16px;line-height:1}
+/* XM登録方法：PRの下から開く、別のページのような画面 */
+.xm-page{position:fixed;inset:0;z-index:80;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);padding:0 0 calc(64px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.xm-page[hidden]{display:none}
+.xm-page-in{max-width:720px;margin:0 auto;padding:28px 28px 0}
+.xm-back{display:inline-flex;align-items:center;gap:8px;color:var(--sub);text-decoration:none;font-size:14px;letter-spacing:.06em;padding:10px 0}
+.xm-back:hover{color:var(--gold-bright)}
+.xm-page h2{margin-top:26px}
+.xm-prepare{margin-top:44px;border:1px solid var(--line-soft);border-radius:20px;padding:30px 32px;background:var(--panel)}
+.xm-prepare h3{font-family:var(--serif);font-size:17px;color:var(--gold-bright);margin-bottom:12px}
+.xm-prepare ul{margin:0;padding:0;list-style:none;color:var(--sub);font-size:14.5px;line-height:2.05}
+.xm-prepare li{padding-left:22px;position:relative}
+.xm-prepare li::before{content:"";position:absolute;left:2px;top:.95em;width:7px;height:7px;transform:rotate(45deg);border:1px solid var(--gold)}
+.xm-steps{margin-top:20px;display:grid;gap:16px}
+.xm-step{border:1px solid var(--line-soft);border-radius:20px;padding:28px 30px;background:var(--panel)}
+.xm-step .no{font-family:var(--latin);color:var(--gold-dim);font-size:13px;letter-spacing:.24em}
+.xm-step h3{font-family:var(--serif);font-size:19px;margin:12px 0 6px;line-height:1.55}
+.xm-step p{color:var(--sub);font-size:14.5px;line-height:1.95}
+.xm-page .note{margin-top:26px}
+.xm-page .cta-row{margin-top:36px}
+.closing{text-align:center;padding:150px 0 110px}
+.closing .big{font-family:var(--serif);font-size:clamp(28px,5.4vw,44px);line-height:1.9;letter-spacing:.06em}
+.closing .big .g{color:var(--gold-bright)}
+.notice{border:1px solid var(--line-soft);border-radius:20px;padding:32px 36px;background:var(--panel);margin-top:16px}
+.notice h3{font-family:var(--serif);font-size:16px;color:var(--gold-bright);margin-bottom:10px}
+.notice p{color:var(--sub);font-size:13.5px;line-height:1.95}
+.foot-top{border-top:1px solid var(--line-soft);padding:64px 0 72px;color:var(--faint);font-size:13px}
+.qr-row{display:flex;flex-wrap:wrap;justify-content:center;gap:28px 22px;margin-top:44px}
+.qr-item{display:flex;flex-direction:column;align-items:center;gap:12px;text-decoration:none;color:var(--sub);font-size:12.5px;letter-spacing:.08em;line-height:1.5}
+.qr-item img{width:104px;height:104px;background:#fff;border-radius:12px;padding:7px;display:block}
+.qr-item{transition:opacity 1.05s cubic-bezier(.22,.61,.21,1) var(--d,0s),transform 1.05s cubic-bezier(.22,.61,.21,1) var(--d,0s),filter 1.05s ease var(--d,0s),color .3s ease}
+.qr-item.in{transition:transform .4s cubic-bezier(.22,.61,.21,1),color .3s ease}
+.qr-item:hover{color:var(--gold-bright);transform:translateY(-4px)}
+footer{border-top:1px solid var(--line-soft);padding:44px 0 48px;color:var(--faint);font-size:13px}
+.foot-brand{font-family:var(--latin);letter-spacing:.4em;font-size:20px;color:var(--gold-bright);user-select:none;-webkit-user-select:none;caret-color:transparent}
+.foot-tag{color:var(--sub);margin-top:16px;line-height:1.95}
+.foot-survey{margin-top:56px;text-align:center;transition:opacity .95s cubic-bezier(.22,.61,.21,1),transform .95s cubic-bezier(.22,.61,.21,1),filter .95s ease}
+/* シャイニーが横切るまでアンケートは隠しておき、横切ってから現れる */
+.foot-survey.survey-waiting{opacity:0;transform:translateY(36px) scale(.985);filter:blur(9px);pointer-events:none}
+.foot-survey.survey-in .btn-gold{animation:surveyGlow 1.6s ease .35s 2}
+@keyframes surveyGlow{0%,100%{box-shadow:0 0 0 rgba(236,210,154,0)}50%{box-shadow:0 0 42px rgba(236,210,154,.55)}}
+.foot-survey p{font-family:var(--serif);font-size:19px;font-weight:600;letter-spacing:.1em;color:var(--ink)}
+.foot-survey .cta-row{margin-top:24px}
+.qr-sub{display:block;margin-top:5px;font-size:10.5px;letter-spacing:.04em;color:var(--faint);white-space:nowrap}
+.disclaimer{line-height:1.95;max-width:760px}
+.foot-bottom{margin-top:26px;line-height:1.95}.foot-bottom a{color:var(--sub)}
+.line-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(3,3,3,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line-soft);padding:12px 18px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateY(110%);transition:transform .45s ease}
+.line-bar.show{transform:none}
+.line-bar-in{max-width:920px;margin:0 auto;display:flex;align-items:center;gap:18px}
+.line-bar .txt{flex:1;min-width:0}
+.line-bar .txt b{display:block;font-size:15px;font-weight:500;line-height:1.55}
+.line-bar .txt span{color:var(--sub);font-size:12.5px;line-height:1.55;display:block}
+.line-bar .btn-line{min-height:52px;padding:12px 28px;flex:none}
+@media (max-width:720px){
+  section{padding:96px 0}
+  .hero-in{padding:0 12px 56px}
+  .hero-copy{padding:8px 10px 0}
+  .hero-copy::before{inset:-4px -12px}
+  .hero .lead{font-size:clamp(15.5px,4.4vw,19px);letter-spacing:.06em;line-height:1.7;white-space:nowrap}
+  .hero .lead span{display:inline-block}
+  .hero .sub{font-size:12px;letter-spacing:.1em;margin-top:7px}
+  .hero-core{padding:11px 14px 9px;margin-bottom:16px;max-width:calc(100vw - 20px)}
+  .hero .core{font-size:clamp(15.5px,4.5vw,19px);letter-spacing:.05em;line-height:1.7;white-space:nowrap}
+  .hero .core .phrase{display:inline-block}
+  .hero .core-sub{font-size:12px;letter-spacing:.08em;margin-top:5px}
+  .dawn{min-height:92svh}
+  .dawn-media video{object-position:68% 50%}
+  .dawn-glow{background:radial-gradient(ellipse 52% 24% at 30% 67%,rgba(255,176,66,.34),rgba(255,140,40,.12) 46%,transparent 72%)}
+  .dawn-in{margin:13svh 24px 0 24px;max-width:calc(100vw - 48px)}
+  .dawn-in h2{font-size:clamp(27px,8vw,34px);letter-spacing:.08em;white-space:nowrap}
+  .dawn-in p{font-size:15.5px;letter-spacing:.1em}
+    .flow{grid-template-columns:1fr}
+  .voyage{padding:34px 16px 10px}.voyage-track::before{display:none}.v-stop{flex:1 1 30%;min-width:84px;margin-bottom:22px}.v-stop .v-name{font-size:12.5px;letter-spacing:.06em}.v-stop .v-desc{font-size:11.5px}
+  .cta-row .btn-line,.cta-row .btn-gold,.cta-row .btn-ghost{width:100%}
+  .notice{padding:28px 24px}
+  .line-bar .txt span{display:none}.line-bar .txt b{font-size:13.5px}.line-bar .btn-line{padding:12px 20px;font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal,.reveal-line{opacity:1;transform:none;filter:none;transition:none}.foot-survey{opacity:1;transform:none;filter:none;transition:none}.foot-survey.survey-in .btn-gold{animation:none}.scroll-cue::after{animation:none}.line-bar{transition:none}.shiny-guide{display:none}.wave-divider{animation:none}.dawn-glow{animation:none}.dawn-waves::before,.dawn-waves::after{animation:none}.hero .xun span,.hero .rule,.hero .lead,.hero .sub,.hero-core.play .ch,.foot-brand{animation:none}.scroll-progress{display:none}}
+</style>
+<noscript><style>.reveal,.reveal-line{opacity:1;transform:none;filter:none}</style></noscript>
+</head>
+<body>
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+<main>
+
+  <header class="hero">
+    <canvas class="hero-anim" id="heroCanvas" role="img" aria-label="金の軌道を惑星がゆっくり回る映像"></canvas>
+    <div class="hero-in" id="heroIn">
+      <div class="hero-core">
+        <p class="core telop"><span class="sr-only">相場を、予想ではなく理解する</span><span class="phrase" aria-hidden="true"><span class="ch" style="--i:0">相</span><span class="ch" style="--i:1">場</span><span class="ch" style="--i:2">を</span><span class="ch" style="--i:3">、</span><span class="ch" style="--i:4">予</span><span class="ch" style="--i:5">想</span><span class="ch" style="--i:6">で</span><span class="ch" style="--i:7">は</span><span class="ch" style="--i:8">な</span><span class="ch" style="--i:9">く</span></span> <span class="phrase g" aria-hidden="true"><span class="ch" style="--i:10">理</span><span class="ch" style="--i:11">解</span><span class="ch" style="--i:12">す</span><span class="ch" style="--i:13">る</span></span></p>
+        <p class="core-sub telop"><span class="sr-only">チャートを知る事は、資産を守ることだ</span><span aria-hidden="true"><span class="ch" style="--i:0">チ</span><span class="ch" style="--i:1">ャ</span><span class="ch" style="--i:2">ー</span><span class="ch" style="--i:3">ト</span><span class="ch" style="--i:4">を</span><span class="ch" style="--i:5">知</span><span class="ch" style="--i:6">る</span><span class="ch" style="--i:7">事</span><span class="ch" style="--i:8">は</span><span class="ch" style="--i:9">、</span><span class="ch" style="--i:10">資</span><span class="ch" style="--i:11">産</span><span class="ch" style="--i:12">を</span><span class="ch" style="--i:13">守</span><span class="ch" style="--i:14">る</span><span class="ch" style="--i:15">こ</span><span class="ch" style="--i:16">と</span><span class="ch" style="--i:17">だ</span></span></p>
+      </div>
+      <h1 class="xun" aria-label="XUN"><span aria-hidden="true">X</span><span aria-hidden="true">U</span><span aria-hidden="true">N</span></h1>
+      <div class="rule" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <p class="lead"><span>買うか、見送るか。</span> <span class="g">現在地は読める。</span></p>
+        <p class="sub">FX初心者のための、チャートの学び場</p>
+      </div>
+    </div>
+    <div class="scroll-cue" aria-hidden="true"></div>
+  </header>
+
+  <section class="dawn" aria-label="夜明けの海と船">
+    <div class="dawn-media">
+      <video id="dawnVideo" autoplay muted loop playsinline webkit-playsinline preload="auto" poster="assets/poster.webp" aria-label="夜明けの海を進む帆船と、左下の羅針盤" disablepictureinpicture disableremoteplayback>
+        <source src="assets/dawn.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="dawn-glow" aria-hidden="true"></div>
+    <div class="dawn-waves" aria-hidden="true"></div>
+    <div class="dawn-in">
+      <h2 class="reveal">冒険の準備へ</h2>
+      <p class="reveal" style="--d:.22s">どんな相場にも、波がある。</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap narrow center">
+      <div class="label reveal">はじめに</div>
+      <h2><span class="reveal-line">迷うのは、</span><span class="reveal-line" style="--d:.18s"><span class="g">現在地を知らない</span>から。</span></h2>
+      <p class="lead reveal" style="--d:.38s">勝ち方ではなく、現在地の読み方を。<br>「ここだ」を、1つずつ。</p>
+    </div>
+  </section>
+
+  <div class="wave-divider reveal" aria-hidden="true"></div>
+
+  <section id="route-map">
+    <div class="wrap">
+      <div>
+        <div class="label reveal">学びの順番</div>
+        <h2 class="reveal" style="--d:.12s">迷わないための、<span class="g">5つの航路。</span></h2>
+      </div>
+      <div class="voyage reveal" style="--d:.15s" aria-label="学びの航路">
+        <div class="v-label">THE VOYAGE</div>
+        <div class="voyage-track">
+          <div class="v-stop reveal" style="--d:.25s"><div class="v-name">ROUTE</div><div class="v-jp">入口・道標</div><p class="v-desc">何から始めるか</p></div>
+          <div class="v-stop reveal" style="--d:.38s"><div class="v-name">BASE</div><div class="v-jp">土台を作る</div><p class="v-desc">チャートの基本</p></div>
+          <div class="v-stop reveal" style="--d:.51s"><div class="v-name">WAVE</div><div class="v-jp">波を読む</div><p class="v-desc">流れで捉える</p></div>
+          <div class="v-stop reveal" style="--d:.64s"><div class="v-name">NAVIGATE</div><div class="v-jp">実際に進む</div><p class="v-desc">実際の相場で</p></div>
+          <div class="v-stop reveal" style="--d:.77s"><div class="v-name">CREW</div><div class="v-jp">仲間と進む</div><p class="v-desc">共に進む場所</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wave-divider reveal" aria-hidden="true"></div>
+
+  <section id="route">
+    <div class="wrap narrow center">
+      <div class="label reveal">ROUTE</div>
+      <h2 class="reveal" style="--d:.12s">まず、<span class="g">学習の順番</span>を。</h2>
+      <p class="lead reveal" style="--d:.28s">答えると、学ぶ順番が出ます。</p>
+      <div class="cta-row center reveal" style="--d:.44s">
+        <a class="btn-gold" href="https://muse.ai/s/monita-xtxr6xmmhqf6xrxd/BVJmpKwaJ6vGk-g7NRN0yl5RKC7X__MHEvmqkCH7x8E" target="_blank" rel="noopener">学習の順番アンケートに答える</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="wave-divider reveal" aria-hidden="true"></div>
+
+  <section id="line">
+    <div class="wrap narrow center">
+      <div class="label reveal">公式LINE</div>
+      <h2><span class="reveal-line">アンケートに答えると、</span><span class="reveal-line" style="--d:.18s"><span class="g">特典あり。</span></span></h2>
+      <p class="lead reveal" style="--d:.38s">学習の順番と、基礎10枚。毎週月曜の週間分析も。</p>
+      <p class="note reveal" style="--d:.5s">アンケートも登録も無料。しつこい勧誘はしません。</p>
+      <h3 class="flow-head reveal" style="--d:.1s">特典までの<span class="g">流れ</span></h3>
+      <div class="flow">
+        <div class="flow-step reveal"><span class="no">STEP 1</span><h3>アンケートに答える</h3><p>学習の順番が出ます。</p></div>
+        <div class="flow-step reveal" style="--d:.16s"><span class="no">STEP 2</span><h3>公式LINEで特典を受け取る</h3><p>基礎10枚が届きます。</p></div>
+        <div class="flow-step reveal" style="--d:.32s"><span class="no">STEP 3</span><h3>分からない所を質問</h3><p>そのまま聞けます。</p></div>
+      </div>
+    </div>
+  </section>
+
+
+  <div class="wave-divider reveal" aria-hidden="true"></div>
+
+  <section id="review">
+    <div class="wrap narrow center">
+      <div class="label reveal">チャート添削</div>
+      <h2><span class="reveal-line">あなたのチャートを、</span><span class="reveal-line" style="--d:.18s"><span class="g">一緒に確認します。</span></span></h2>
+      <p class="lead reveal" style="--d:.38s">入った場所。波の向き。次の一手。<br>無料です。</p>
+      <p class="note reveal" style="--d:.52s">公式LINEで「チャート添削を申し込みます」と送ってください。</p>
+    </div>
+  </section>
+
+  <div class="wave-divider reveal" aria-hidden="true"></div>
+
+  <section id="founder">
+    <div class="wrap narrow">
+      <div class="label reveal">教える人</div>
+      <h2 class="reveal" style="--d:.12s">Johnson高橋</h2>
+      <p class="lead reveal" style="max-width:none;--d:.3s">
+        昼は現場管理。夜はチャート。子ども2人の父。<br><br>
+        詰め込みすぎて、迷った時期がありました。<br>
+        シンプルにしてから、少しずつ進めました。<br><br>
+        だから、まず現在地から。
+      </p>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap narrow">
+      <p class="small-links reveal">
+        基礎教材BASEと本の案内は、<a href="https://note.com/100xun250" target="_blank" rel="noopener">note</a> と公式LINEで。<br>
+        使っている口座（XMTrading）は <a href="https://affx.click/nRC6N" target="_blank" rel="noopener sponsored">XMはここから</a>（PR）<br>
+        <a class="xm-how-link" href="#xm-register">XMの登録方法を見る <span class="arr" aria-hidden="true">→</span></a>
+      </p>
+    </div>
+  </section>
+
+  <div class="wave-divider reveal" aria-hidden="true"></div>
+
+  <section class="closing">
+    <div class="wrap">
+      <p class="big"><span class="reveal-line">進むか。立ち止まるか。</span><span class="reveal-line" style="--d:.22s">ただ一つ違うのは、</span><span class="reveal-line" style="--d:.44s"><span class="g">現在地を知っているかどうか。</span></span></p>
+    </div>
+  </section>
+
+  <section style="padding-top:0;padding-bottom:40px">
+    <div class="wrap narrow">
+      <div class="notice reveal">
+        <h3>投資詐欺にご注意ください</h3>
+        <p>XUNは、個人名義の口座への振込や、出金のための追加費用を求めることは一切ありません。「必ず儲かる」といった断定的な表現も使いません。不審な連絡があった場合は、警察相談専用電話「#9110」にご相談ください。</p>
+      </div>
+      <div class="notice reveal">
+        <h3>ご利用にあたって</h3>
+        <p>本サイトの内容は、チャートの見方を学ぶための教育目的の情報提供であり、特定の商品の売買や投資を勧誘するものではありません。利益を約束するものではありません。FXなどの取引では、元本を超える損失が生じる可能性があります。</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="foot-top">
+  <div class="wrap">
+    <div class="foot-brand">XUN</div>
+    <p class="foot-tag">相場で迷わないために、まず現在地を知る。</p>
+    <div class="foot-survey" id="footSurvey">
+      <p>まずはアンケートから。</p>
+      <div class="cta-row center">
+        <a class="btn-gold" href="https://muse.ai/s/monita-xtxr6xmmhqf6xrxd/BVJmpKwaJ6vGk-g7NRN0yl5RKC7X__MHEvmqkCH7x8E" target="_blank" rel="noopener">学習の順番アンケートに答える</a>
+      </div>
+    </div>
+    <div class="qr-row">
+      <a class="qr-item reveal" style="--d:0.0s" href="https://lin.ee/vLkz4yN" target="_blank" rel="noopener"><img src="data:image/png;base64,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" alt="公式LINEのQRコード"><span>公式LINE</span></a>
+      <a class="qr-item reveal" style="--d:0.1s" href="https://www.tiktok.com/@100xun250?_r=1&_t=ZS-97p5UEVQKYe" target="_blank" rel="noopener"><img src="data:image/png;base64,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" alt="TikTokのQRコード"><span>TikTok</span></a>
+      <a class="qr-item reveal" style="--d:0.2s" href="https://www.instagram.com/1xun250?igsh=MWkza3h4a3Q3dnBzMQ%3D%3D&utm_source=qr" target="_blank" rel="noopener"><img src="data:image/png;base64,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" alt="InstagramのQRコード"><span>Instagram</span></a>
+      <a class="qr-item reveal" style="--d:0.3s" href="https://note.com/100xun250" target="_blank" rel="noopener"><img src="data:image/png;base64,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" alt="noteのQRコード"><span>note</span></a>
+      <a class="qr-item reveal" style="--d:0.4s" href="https://affx.click/nRC6N" target="_blank" rel="noopener sponsored"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACgCAMAAAC8EZcfAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAGUExURfn5+RMTE9KBh3oAAAAHdElNRQfqCgEGEzYj30U5AAACAklEQVR42u3Y227DIBBFUfj/n64UqUnAZy7gi3C8z0MVGxiWaSdVUgohhBBCCCHkaalRuqliuZoxUHanzweaM0bqAgRY48GurthKXU5tChDgskDRZKpHRRuq/doaI3qAAO8JtHYwN70GWFYHLn+Cvw50/3LO6GJrgTkIEOAO4Gc0scAYLFbdOWCsFwuqyEhdgACbHTYd5wO7Ze8bUr59lAmgjgsM9UHd04F1deDyJ3g+cEcE5vxNfwlYVwcuf4IXARPNmxvsSopH6F4dARzRC6D/LgVQmZcCXnmCyaVihmUzKwIEeDugX0m0rRiMu1sNAgToA+sqQH+HeK4YnPuNAXwssPjA/zuhbwOUgu/6WWD7RFYvqkewDqSda1YECLAv1976unj93GrMp/qsa6bu/tCkDjQ8bRuYmwHw3sB6GLCjWr0bH1JcY66J54HJ5WoaQIByhyTk/SqurTAAAd4TaFVPmpMNnGQdAZz7LwcQ4GTUhtaM3H2AAO8CHOlAdWn1+fuVtWjy+0GADwBu7nTzvq9KP6191S2c8mW/RbDOx72vzj7eFOBzgVZrqG3E3OplmBUDzbcIgACvBJZwsLq2cPCME4wHASaBiY+dALtBtXRrVturaQABJoBlKWCsHzFYj7AUsAIEmAW6MYGuOVkXIMBEpRhYxKaH+QghhBBCCCE/kz8oSR9oVKZexQAAAABJRU5ErkJggg==" alt="XM TradingのQRコード"><span>XM Trading（PR）</span></a>
+      <a class="qr-item reveal" style="--d:0.5s" href="https://www.instagram.com/3xun250/" target="_blank" rel="noopener"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUoAAAFKAQAAAABTUiuoAAABu0lEQVR42u2by23EMAxEiagAleTWXZIKMMBI/Em7uWyABJjD6GDYXp78MOSQ0op+um5hKEMZ+qvQIbGu0ep10/nCLrbmD/eXfLwY+j+hi1YwClpjMeoad5fGHWnB0HIdXfrk2x7w5iVFR1pgtMaW2iN6OzLSQtWWJrIqXqQFW7eMUSmqCLJuIdE6PeH7hZ4QjNZeJqE+rYb5jevN7PNjwdStxWhdzGBEtfLsuPwGtQWlraWoCaUcRS8vL411C01bVyoq++TUlg80OjMhkie8XUISSdC6Y8+O1BacJ4zBYM6bonh5ksw70oJx8JYEyw5a0+Wdl6uMLgPHZaQJtMejO+6P7Gk8acF4wjTvqhtZGsOm8ciPhVK3PB1WEtyjXa9qpIU1y9h4sh0+ahkdPJ6DDzyW+mQ7jxr38mPhzAmfnMaP7LykPzV+Ii0gTxjaqkyoexdZhP0WnrZUz72TQ2oidPBg3bEzyoHuT6tBbSG5jDrzFDqSs4JxfwuLluxdfZ83HaLjDB6U1jhHGy+9M+sWIK1Wp2hiP3k/khbkmafyG3VMgy4D0xOKb/dn8TrPgZIWWr/Fv3gwlKF/FvoNtewi1bLQYhkAAAAASUVORK5CYII=" alt="SOUL's2 MOONのQRコード"><span>SOUL's2 MOON<span class="qr-sub">With kids — play, eat, move</span></span></a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p class="disclaimer">※ 本ページはFX・投資の学び方を紹介するものです。特定の売買を推奨するものではなく、利益を保証するものでもありません。投資の判断はご自身の責任で行ってください。XMTradingはXUNとは別の事業者が提供するサービスです。</p>
+    <p class="foot-bottom">運営者情報：Johnson高橋（XUN）／お問い合わせ：<a href="https://lin.ee/vLkz4yN" target="_blank" rel="noopener">公式LINE</a><br>©2026 XUN</p>
+  </div>
+</footer>
+
+
+<section class="xm-page" id="xm-register" hidden aria-label="XMの登録方法">
+  <div class="xm-page-in">
+    <a class="xm-back" href="#" id="xmBack">← ホームページに戻る</a>
+    <div class="label" style="margin-top:18px">XMTrading（PR）</div>
+    <h2>XMの<span class="g">登録方法</span></h2>
+    <p class="lead">登録は任意です。開設だけなら、入金は要りません。<br>入金は、仕組みが分かってからで大丈夫です。</p>
+
+    <div class="xm-prepare">
+      <h3>先に用意するもの</h3>
+      <ul>
+        <li>メールアドレス</li>
+        <li>身分証明書（運転免許証・パスポート・マイナンバーカードのどれか1点）</li>
+        <li>住所確認書類（3か月以内に発行された公共料金の請求書・住民票など）</li>
+        <li>カメラ付きのスマートフォン（書類と顔の撮影に使います）</li>
+      </ul>
+    </div>
+
+    <div class="xm-steps">
+      <div class="xm-step"><span class="no">STEP 1</span><h3>登録ページを開く</h3><p>下のボタンからXMのページを開き、居住国・メールアドレス・パスワードを入れて登録します。</p></div>
+      <div class="xm-step"><span class="no">STEP 2</span><h3>メールを認証する</h3><p>入力したメールアドレスに確認メールが届きます。メールの中のボタンを押すと、登録が完了します。</p></div>
+      <div class="xm-step"><span class="no">STEP 3</span><h3>本人確認をする</h3><p>会員ページにログインして「今すぐ認証」へ進みます。個人情報と投資家情報を入力し、身分証明書・住所確認書類・顔写真を提出します。氏名や住所は、書類と同じ表記で入れてください。</p></div>
+      <div class="xm-step"><span class="no">STEP 4</span><h3>認証を待つ</h3><p>書類の確認は通常、最大24時間ほどかかります。終わるとメールで知らせが届くので、口座番号やログイン情報は大切に保管してください。</p></div>
+      <div class="xm-step"><span class="no">STEP 5</span><h3>取引アプリを用意する</h3><p>認証が済んだら、取引アプリ（MT5など）を入れて、まずは画面の見方に慣れてください。分からない所は、公式LINEで聞いてください。</p></div>
+    </div>
+
+    <div class="cta-row">
+      <a class="btn-gold" href="https://affx.click/nRC6N" target="_blank" rel="noopener sponsored">XMの登録ページを開く（PR）</a>
+    </div>
+    <p class="note">※ 手順や必要書類は変わることがあります。実際の画面の表示を優先してください。口座開設は18歳以上の方が対象です。FXなどの取引では、元本を超える損失が生じる可能性があります。登録・入金・取引は、ご自身の判断で行ってください。</p>
+  </div>
+</section>
+
+<div class="shiny-guide" id="shinyGuide" aria-hidden="true">
+  <div class="shiny-sprite"></div>
+</div>
+
+<div class="line-bar" id="lineBar">
+  <div class="line-bar-in">
+    <div class="txt"><b>アンケート特典あり</b><span>学習の順番と、基礎全10枚</span></div>
+    <a class="btn-line" href="https://lin.ee/vLkz4yN" target="_blank" rel="noopener">公式LINEに登録</a>
+  </div>
+</div>
+
+<script>
+(function(){
+  var reduceMotionAll=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ===== 背景動画（惑星・夜明けの海）：生成動画をループ再生する =====
+     画面外では止めて負荷を抑え、自動再生が止められた端末では
+     最初のタップ／スクロールで再生を試し直す（再生マークを残さない） */
+  var bgVideos=[document.getElementById('dawnVideo')].filter(Boolean);
+  function tryPlay(v){
+    if(reduceMotionAll||!v||v.dataset.offscreen==='1')return;
+    var pr=v.play();
+    if(pr&&pr.catch)pr.catch(function(){});
+  }
+  bgVideos.forEach(function(v){
+    v.muted=true;v.setAttribute('muted','');v.setAttribute('playsinline','');
+    if(reduceMotionAll){v.removeAttribute('autoplay');v.pause();return;}
+    tryPlay(v);
+    v.addEventListener('canplay',function(){tryPlay(v);});
+  });
+  if('IntersectionObserver' in window&&!reduceMotionAll){
+    var vio=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        e.target.dataset.offscreen=e.isIntersecting?'0':'1';
+        if(e.isIntersecting)tryPlay(e.target);else e.target.pause();
+      });
+    },{threshold:0.05});
+    bgVideos.forEach(function(v){vio.observe(v);});
+  }
+  if(!reduceMotionAll){
+    var retryPlay=function(){bgVideos.forEach(tryPlay);};
+    document.addEventListener('touchstart',retryPlay,{passive:true});
+    document.addEventListener('click',retryPlay);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)retryPlay();});
+  }
+
+  /* ===== 惑星：生成動画は形が崩れるので、背景と惑星の絵を分けて
+     軌道上を正確に回す。真ん中の太陽が光源なので、太陽に面した側を
+     照らし、反対側を暗くする ===== */
+  (function(){
+    var cv=document.getElementById('heroCanvas');
+    if(!cv||!cv.getContext)return;
+    var ctx=cv.getContext('2d');
+    /* 影は惑星の絵の上だけに重ねるため、別キャンバスで1つずつ仕上げる */
+    var shadeCv=document.createElement('canvas'),sctx=shadeCv.getContext('2d');
+    var bg=new Image(),spr=new Image(),loaded=0;
+    /* スプライト内の各惑星の切り取り位置 [x,y,w,h] */
+    var crops=[[14,16,87,83],[123,14,74,72],[218,9,61,62],[296,8,39,38],[354,13,144,144],[521,10,75,77],[609,23,209,113],[841,11,105,107]];
+    /* sprite:絵の番号 r:軌道の半径 size:描く幅 period:1周の秒 phase:最初の角度 */
+    var planets=[
+      {s:3,r:148,size:32, period:30, phase:-2.45},
+      {s:2,r:212,size:46, period:40, phase:2.85},
+      {s:1,r:282,size:52, period:52, phase:3.05},
+      {s:5,r:352,size:62, period:66, phase:-1.35},
+      {s:4,r:438,size:122,period:84, phase:2.0},
+      {s:6,r:528,size:176,period:106,phase:-0.62},
+      {s:0,r:618,size:78, period:130,phase:3.12},
+      {s:7,r:706,size:90, period:156,phase:-0.18}
+    ];
+    var W=0,H=0,dpr=1,raf=0,visible=true,start=performance.now();
+    var meteor=null,nextMeteor=start+9000;
+    function resize(){
+      dpr=Math.min(2,window.devicePixelRatio||1);
+      W=cv.clientWidth;H=cv.clientHeight;
+      cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+      if(reduceMotionAll)draw(start);
+    }
+    function draw(now){
+      if(loaded<2||!W)return;
+      var t=(now-start)/1000;
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      ctx.clearRect(0,0,W,H);
+      ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+      /* 場面(1600x900)を、スマホでも惑星が切れすぎない大きさで置く */
+      var s=Math.max(W/1600,Math.min(H/900,(W/1600)*(W<720?1.9:1.55)));
+      var cx=W/2,cy=H*(W<720?0.34:0.4);
+      ctx.drawImage(bg,cx-800*s,cy-452*s,1600*s,900*s);
+      var tilt=-0.07,cosT=Math.cos(tilt),sinT=Math.sin(tilt);
+      var list=planets.map(function(p){
+        var a=p.phase+(reduceMotionAll?0:t/p.period*Math.PI*2);
+        var ex=Math.cos(a)*p.r,ey=Math.sin(a)*p.r*0.34;
+        return {p:p,a:a,depth:Math.sin(a),
+          x:cx+(ex*cosT-ey*sinT)*s,y:cy+(ex*sinT+ey*cosT)*s};
+      }).sort(function(u,v){return u.depth-v.depth;});
+      list.forEach(function(o){
+        var p=o.p,c=crops[p.s];
+        var depthScale=0.8+0.32*((o.depth+1)/2);
+        var w=p.size*depthScale*s,h=w*c[3]/c[2];
+        /* 光は真ん中の太陽から来る。惑星から太陽へ向かう向きを毎回
+           取り直すので、軌道を回っても明るい側が太陽を向き続ける */
+        var pw=Math.max(2,Math.ceil(w*dpr)),ph=Math.max(2,Math.ceil(h*dpr));
+        if(shadeCv.width<pw||shadeCv.height<ph){
+          shadeCv.width=Math.max(shadeCv.width,pw);
+          shadeCv.height=Math.max(shadeCv.height,ph);
+        }
+        sctx.setTransform(1,0,0,1,0,0);
+        sctx.clearRect(0,0,shadeCv.width,shadeCv.height);
+        sctx.setTransform(dpr,0,0,dpr,0,0);
+        sctx.globalCompositeOperation='source-over';
+        sctx.drawImage(spr,c[0],c[1],c[2],c[3],0,0,w,h);
+        var dx=cx-o.x,dy=cy-o.y,len=Math.hypot(dx,dy)||1;
+        var ux=dx/len,uy=dy/len,ext=w/2;
+        /* 太陽に面した縁から反対の縁へ：金色の光 → 境目 → 影 */
+        var g=sctx.createLinearGradient(w/2+ux*ext,h/2+uy*ext,w/2-ux*ext,h/2-uy*ext);
+        g.addColorStop(0,'rgba(255,198,102,0.40)');
+        g.addColorStop(0.28,'rgba(255,190,100,0.14)');
+        g.addColorStop(0.48,'rgba(0,0,0,0.06)');
+        g.addColorStop(0.68,'rgba(0,0,0,0.48)');
+        g.addColorStop(0.86,'rgba(0,0,0,0.74)');
+        g.addColorStop(1,'rgba(0,0,0,0.86)');
+        sctx.globalCompositeOperation='source-atop';
+        sctx.fillStyle=g;sctx.fillRect(0,0,w,h);
+        ctx.save();
+        ctx.globalAlpha=0.72+0.28*((o.depth+1)/2);
+        ctx.drawImage(shadeCv,0,0,pw,ph,o.x-w/2,o.y-h/2,w,h);
+        ctx.restore();
+      });
+      /* 流れ星：星くらいの小さい点が、上の方をたまに一瞬通る */
+      if(!reduceMotionAll){
+        if(!meteor&&now>nextMeteor){
+          meteor={t0:now,x:W*(0.18+Math.random()*0.5),y:H*(0.06+Math.random()*0.12),vx:W*0.16,vy:H*0.05};
+        }
+        if(meteor){
+          var mt=(now-meteor.t0)/900;
+          if(mt>=1){meteor=null;nextMeteor=now+14000+Math.random()*9000;}
+          else{
+            var mx=meteor.x+meteor.vx*mt,my=meteor.y+meteor.vy*mt;
+            var mg=ctx.createLinearGradient(mx-meteor.vx*0.14,my-meteor.vy*0.14,mx,my);
+            var fade=Math.sin(mt*Math.PI)*0.75;
+            mg.addColorStop(0,'rgba(236,210,154,0)');
+            mg.addColorStop(1,'rgba(255,246,220,'+fade+')');
+            ctx.strokeStyle=mg;ctx.lineWidth=1.4;ctx.lineCap='round';
+            ctx.beginPath();ctx.moveTo(mx-meteor.vx*0.14,my-meteor.vy*0.14);ctx.lineTo(mx,my);ctx.stroke();
+          }
+        }
+      }
+    }
+    function loop(now){
+      draw(now);
+      if(visible&&!reduceMotionAll)raf=requestAnimationFrame(loop);
+    }
+    function onLoad(){loaded++;resize();if(!reduceMotionAll&&visible){cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}}
+    bg.onload=onLoad;spr.onload=onLoad;
+    bg.src='assets/bg.jpg';
+    spr.src='assets/sprite.webp';
+    window.addEventListener('resize',resize);
+    resize();
+    if('IntersectionObserver' in window&&!reduceMotionAll){
+      new IntersectionObserver(function(es){
+        visible=es[0].isIntersecting;
+        if(visible){cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
+        else cancelAnimationFrame(raf);
+      },{threshold:0.02}).observe(cv);
+    }
+  })();
+
+  var revealEls=document.querySelectorAll('.reveal,.reveal-line');
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+    },{threshold:.12,rootMargin:'0px 0px -8% 0px'});
+    revealEls.forEach(function(el){io.observe(el);});
+  }else{
+    revealEls.forEach(function(el){el.classList.add('in');});
+  }
+  /* テロップ：最初の文が帯の上を左から流れる。画面に戻ってきたら、もう一度流す */
+  var heroCore=document.querySelector('.hero-core');
+  if(heroCore&&!reduceMotionAll){
+    var telopWasOut=false;
+    var playTelop=function(){
+      heroCore.classList.remove('play');
+      void heroCore.offsetWidth;
+      heroCore.classList.add('play');
+    };
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(function(es){
+        if(es[0].isIntersecting){
+          if(telopWasOut||!heroCore.classList.contains('play'))playTelop();
+          telopWasOut=false;
+        }else{
+          telopWasOut=true;
+        }
+      },{threshold:0.35}).observe(heroCore);
+    }else{
+      playTelop();
+    }
+  }
+
+  var bar=document.getElementById('lineBar');
+  var progress=document.getElementById('scrollProgress');
+  var heroIn=document.getElementById('heroIn');
+  var reduceMotionScroll=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ticking=false;
+  function onScroll(){
+    var y=window.scrollY;
+    bar.classList.toggle('show',y>window.innerHeight*.8);
+    if(progress){
+      var max=document.documentElement.scrollHeight-window.innerHeight;
+      progress.style.transform='scaleX('+(max>0?Math.min(1,y/max):0)+')';
+    }
+    if(heroIn&&!reduceMotionScroll){
+      var p=Math.min(1,y/window.innerHeight);
+      heroIn.style.transform='translateY('+(y*.16)+'px)';
+      heroIn.style.opacity=String(1-p*.85);
+    }
+    ticking=false;
+  }
+  window.addEventListener('scroll',function(){
+    if(!ticking){ticking=true;window.requestAnimationFrame(onScroll);}
+  },{passive:true});
+  onScroll();
+
+  /* XM登録方法：PRの下のリンクから、別のページのように開く */
+  var xmPage=document.getElementById('xm-register');
+  var xmBack=document.getElementById('xmBack');
+  function syncXmPage(){
+    if(!xmPage)return;
+    var open=window.location.hash==='#xm-register';
+    xmPage.hidden=!open;
+    document.body.style.overflow=open?'hidden':'';
+    if(open)xmPage.scrollTop=0;
+  }
+  if(xmPage){
+    window.addEventListener('hashchange',syncXmPage);
+    syncXmPage();
+    if(xmBack)xmBack.addEventListener('click',function(e){
+      e.preventDefault();
+      if(window.history.length>1&&window.location.hash==='#xm-register'){window.history.back();}
+      else{window.location.hash='';syncXmPage();}
+    });
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&!xmPage.hidden&&xmBack)xmBack.click();
+    });
+  }
+
+  /* 案内鳥シャイニー：アンケートが画面に入ってきてから羽ばたいて一度だけ横切り、
+     横切り終わってからアンケートが現れる。スクロールで戻っても二度と出ない */
+  var shiny=document.getElementById('shinyGuide');
+  var footSurvey=document.getElementById('footSurvey');
+  if(shiny&&footSurvey&&!reduceMotionAll&&shiny.animate){
+    footSurvey.classList.add('survey-waiting');
+    var shinyFlown=false,surveyShown=false;
+    var showSurvey=function(){
+      if(surveyShown){return;}
+      surveyShown=true;
+      footSurvey.classList.remove('survey-waiting');
+      footSurvey.classList.add('survey-in');
+    };
+    var flyShinyOnce=function(){
+      if(shinyFlown){return;}
+      shinyFlown=true;
+      window.removeEventListener('scroll',checkShinyTrigger);
+      window.removeEventListener('resize',checkShinyTrigger);
+      shiny.classList.add('flying');
+      var duration=1550;
+      var flight=shiny.animate([
+        {opacity:0,transform:'translate3d(calc(-100% - 24px),16px,0) rotate(-1.5deg)',offset:0},
+        {opacity:.58,transform:'translate3d(calc(30vw - 50%),-34px,0) rotate(.5deg)',offset:.3},
+        {opacity:.52,transform:'translate3d(calc(68vw - 50%),-48px,0) rotate(0deg)',offset:.68},
+        {opacity:0,transform:'translate3d(calc(100vw + 24px),-58px,0) rotate(1deg)',offset:1}
+      ],{duration:duration,easing:'cubic-bezier(.25,.5,.35,1)',fill:'forwards'});
+      /* 横切り終わってからアンケートを現す */
+      var removeShiny=function(){showSurvey();if(shiny.parentNode){shiny.remove();}};
+      flight.onfinish=removeShiny;
+      flight.oncancel=removeShiny;
+      window.setTimeout(removeShiny,duration+600);
+    };
+    /* アンケートの頭が画面の下から少し入った所で飛ぶ（入る前には飛ばない） */
+    var shinyTicking=false;
+    var checkShinyTrigger=function(){
+      if(shinyFlown||shinyTicking){return;}
+      shinyTicking=true;
+      window.requestAnimationFrame(function(){
+        shinyTicking=false;
+        if(shinyFlown){return;}
+        if(footSurvey.getBoundingClientRect().top<=window.innerHeight*0.84){flyShinyOnce();}
+      });
+    };
+    window.addEventListener('scroll',checkShinyTrigger,{passive:true});
+    window.addEventListener('resize',checkShinyTrigger);
+    checkShinyTrigger();
+  }else if(shiny){
+    shiny.remove();
+  }
+})();
+</script>
+</body>
+</html>
